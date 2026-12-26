@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Winter Snowman Builder VR</title>
+    <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.5.4/dist/aframe-extras.min.js"></script>
+    <style>
+        #hud {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            background: rgba(15, 30, 55, 0.82);
+            color: #f0f8ff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            padding: 12px 18px;
+            border-radius: 12px;
+            border: 1px solid rgba(180, 220, 255, 0.45);
+            z-index: 9999;
+            max-width: 290px;
+            pointer-events: none;
+        }
+        #hud h2 {
+            margin: 0 0 6px 0;
+            font-size: 16px;
+            color: #a8dcff;
+        }
+        #hud p {
+            margin: 3px 0;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- On-screen HUD -->
+    <div id="hud">
+        <h2>Winter Snowman Builder</h2>
+        <p id="inv-snow">Snow collected: 0 (unlimited!)</p>
+        <p id="inv-carrot">Carrots: 0</p>
+        <p id="inv-stones">Stones: 0</p>
+        <p id="inv-sticks">Sticks: 0</p>
+        <p id="status-msg" style="margin-top:6px; color:#ffe082;">Walk to the piles &amp; click to collect what you want!</p>
+    </div>
+
+    <a-scene fog="type: exponential; color: #c9e2f5; density: 0.025">
+        <!-- Beautiful Winter Sky -->
+        <a-sky color="#9ec5e6"></a-sky>
+
+        <!-- Lighting -->
+        <a-light type="ambient" color="#dceeff" intensity="0.72"></a-light>
+        <a-light type="directional" color="#fff6e0" intensity="0.8" position="6 12 4"></a-light>
+        <a-light type="point" color="#ffcf87" intensity="1.2" distance="10" position="-6 2.2 -10"></a-light>
+
+        <!-- Snowy Ground -->
+        <a-plane position="0 0 -10" rotation="-90 0 0" width="90" height="90" color="#f2f8ff"></a-plane>
+
+        <!-- Rolling Snow Hills -->
+        <a-sphere position="-16 -5 -30" radius="11" color="#e8f3fc"></a-sphere>
+        <a-sphere position="4 -6 -36" radius="14" color="#edf6fe"></a-sphere>
+        <a-sphere position="20 -5 -28" radius="10" color="#e6f1fb"></a-sphere>
+
+        <!-- Frozen Icy Pond -->
+        <a-cylinder position="8 0.01 -12" radius="3.4" height="0.06" color="#8fd3f4" opacity="0.85"></a-cylinder>
+
+        <!-- Cozy Winter Cabin with Walk-In Dining Room -->
+        <a-entity position="-8.5 0 -12">
+            <!-- Cabin Floor -->
+            <a-plane position="0 0.02 0" rotation="-90 0 0" width="4.4" height="3.8" color="#6d4c41"></a-plane>
+
+            <!-- Back, Left & Right Walls -->
+            <a-box position="0 1.4 -1.9" width="4.4" height="2.8" depth="0.18" color="#7c5238"></a-box>
+            <a-box position="-2.2 1.4 0" width="0.18" height="2.8" depth="3.8" color="#7c5238"></a-box>
+            <a-box position="2.2 1.4 0" width="0.18" height="2.8" depth="3.8" color="#7c5238"></a-box>
+
+            <!-- Front Wall split into sections for an Open Doorway -->
+            <a-box position="-1.4 1.4 1.9" width="1.6" height="2.8" depth="0.18" color="#7c5238"></a-box>
+            <a-box position="1.4 1.4 1.9" width="1.6" height="2.8" depth="0.18" color="#7c5238"></a-box>
+            <a-box position="0 2.4 1.9" width="1.2" height="0.8" depth="0.18" color="#7c5238"></a-box>
+            <!-- Open Wooden Door swung outward -->
+            <a-box position="0.98 1.0 2.38" rotation="0 60 0" width="1.05" height="2.0" depth="0.08" color="#4e3120"></a-box>
+
+            <!-- Snow-covered Roof & Chimney -->
+            <a-cone position="0 3.7 0" radius-bottom="3.6" radius-top="0" height="2.0" segments-radial="4" rotation="0 45 0" color="#eef6ff"></a-cone>
+            <a-box position="1.1 3.9 -0.5" width="0.5" height="1.2" depth="0.5" color="#6d6d6d"></a-box>
+
+            <!-- Glowing Warm Windows -->
+            <a-box position="-1.4 1.5 2.01" width="0.8" height="0.8" depth="0.04" color="#ffd479"></a-box>
+            <a-box position="1.4 1.5 2.01" width="0.8" height="0.8" depth="0.04" color="#ffd479"></a-box>
+
+            <!-- Warm Dining Room Light -->
+            <a-light type="point" color="#ffd699" intensity="1.1" distance="6" position="0 2.3 0"></a-light>
+
+            <!-- Cozy Rug under the Table -->
+            <a-plane position="0 0.035 -0.2" rotation="-90 0 0" width="2.8" height="2.2" color="#b71c1c"></a-plane>
+
+            <!-- Dining Table -->
+            <a-box position="0 0.85 -0.2" width="1.8" height="0.1" depth="1.1" color="#a1887f"></a-box>
+            <a-cylinder position="-0.78 0.42 0.24" radius="0.05" height="0.84" color="#4e342e"></a-cylinder>
+            <a-cylinder position="0.78 0.42 0.24" radius="0.05" height="0.84" color="#4e342e"></a-cylinder>
+            <a-cylinder position="-0.78 0.42 -0.64" radius="0.05" height="0.84" color="#4e342e"></a-cylinder>
+            <a-cylinder position="0.78 0.42 -0.64" radius="0.05" height="0.84" color="#4e342e"></a-cylinder>
+
+            <!-- Table Centerpiece: Glowing Candle & 2 Hot Cocoa Mugs -->
+            <a-cylinder position="0 0.99 -0.2" radius="0.06" height="0.18" color="#fff8e1"></a-cylinder>
+            <a-sphere position="0 1.12 -0.2" radius="0.045" color="#ffb300"></a-sphere>
+            <a-cylinder position="-0.55 0.97 -0.2" radius="0.06" height="0.14" color="#e53935"></a-cylinder>
+            <a-cylinder position="0.55 0.97 -0.2" radius="0.06" height="0.14" color="#1e88e5"></a-cylinder>
+
+            <!-- Chairs (Left, Right, Back) -->
+            <!-- Left Chair -->
+            <a-box position="-1.18 0.48 -0.2" width="0.45" height="0.07" depth="0.45" color="#8d6e63"></a-box>
+            <a-box position="-1.38 0.78 -0.2" width="0.06" height="0.6" depth="0.45" color="#8d6e63"></a-box>
+            <a-cylinder position="-1.18 0.24 -0.2" radius="0.06" height="0.48" color="#4e342e"></a-cylinder>
+            <!-- Right Chair -->
+            <a-box position="1.18 0.48 -0.2" width="0.45" height="0.07" depth="0.45" color="#8d6e63"></a-box>
+            <a-box position="1.38 0.78 -0.2" width="0.06" height="0.6" depth="0.45" color="#8d6e63"></a-box>
+            <a-cylinder position="1.18 0.24 -0.2" radius="0.06" height="0.48" color="#4e342e"></a-cylinder>
+            <!-- Back Chair -->
+            <a-box position="0 0.48 -1.05" width="0.45" height="0.07" depth="0.45" color="#8d6e63"></a-box>
+            <a-box position="0 0.78 -1.25" width="0.45" height="0.6" depth="0.06" color="#8d6e63"></a-box>
+            <a-cylinder position="0 0.24 -1.05" radius="0.06" height="0.48" color="#4e342e"></a-cylinder>
+        </a-entity>
+
+        <!-- Snow-Covered Pine Trees -->
+        <a-entity position="-4.5 0 -13">
+            <a-cylinder position="0 0.8 0" radius="0.22" height="1.6" color="#5d4037"></a-cylinder>
+            <a-cone position="0 2.0 0" radius-bottom="1.3" height="1.8" color="#2e6b4e"></a-cone>
+            <a-cone position="0 3.0 0" radius-bottom="1.0" height="1.5" color="#357a59"></a-cone>
+            <a-cone position="0 3.8 0" radius-bottom="0.65" height="1.1" color="#eaf4ff"></a-cone>
+        </a-entity>
+        <a-entity position="5.0 0 -15">
+            <a-cylinder position="0 0.9 0" radius="0.24" height="1.8" color="#5d4037"></a-cylinder>
+            <a-cone position="0 2.2 0" radius-bottom="1.4" height="2.0" color="#2b6348"></a-cone>
+            <a-cone position="0 3.3 0" radius-bottom="1.05" height="1.6" color="#357a59"></a-cone>
+            <a-cone position="0 4.2 0" radius-bottom="0.7" height="1.2" color="#eaf4ff"></a-cone>
+        </a-entity>
+
+        <!-- In-world Status Sign -->
+        <a-text id="vr-status" value="Collect Snow, Carrots, Stones & Sticks!"
+                position="0 3.3 -6.5" align="center" color="#1b3a5c" width="7"></a-text>
+
+        <!-- ==================== 1. UNLIMITED SNOW BUNDLE ==================== -->
+        <a-entity id="snow-bundle" position="-3.2 0 -4.8" class="clickable">
+            <a-text value="SNOW BUNDLE\n(Click for unlimited snow)" position="0 1.35 0" align="center" color="#1b3a5c" width="3.2"></a-text>
+            <a-sphere position="0 0.35 0" radius="0.75" color="#ffffff"></a-sphere>
+            <a-sphere position="-0.55 0.25 0.3" radius="0.45" color="#f5fbff"></a-sphere>
+            <a-sphere position="0.55 0.25 0.25" radius="0.48" color="#ffffff"></a-sphere>
+            <a-sphere position="0 0.85 0.1" radius="0.4" color="#f8fcff"></a-sphere>
+            <a-ring position="0 0.03 0" rotation="-90 0 0" radius-inner="0.95" radius-outer="1.08" color="#66b3ff"></a-ring>
+        </a-entity>
+
+        <!-- ==================== 2. CARROT CRATE ==================== -->
+        <a-entity id="carrot-pile" position="3.0 0 -4.2" class="clickable">
+            <a-text value="CARROTS\n(Click to collect)" position="0 1.15 0" align="center" color="#c85a17" width="3"></a-text>
+            <a-box position="0 0.22 0" width="0.9" height="0.44" depth="0.7" color="#8d6e63"></a-box>
+            <a-cone position="-0.18 0.52 0" rotation="75 15 0" radius-bottom="0.06" height="0.38" color="#ff7043"></a-cone>
+            <a-cone position="0.05 0.54 0.05" rotation="80 -10 0" radius-bottom="0.06" height="0.38" color="#ff8a65"></a-cone>
+            <a-cone position="0.22 0.52 -0.05" rotation="70 25 0" radius-bottom="0.06" height="0.38" color="#ff7043"></a-cone>
+        </a-entity>
+
+        <!-- ==================== 3. STONES PILE ==================== -->
+        <a-entity id="stone-pile" position="3.4 0 -6.4" class="clickable">
+            <a-text value="STONES\n(Click to collect)" position="0 0.95 0" align="center" color="#37474f" width="3"></a-text>
+            <a-sphere position="-0.22 0.14 0.1" radius="0.16" color="#455a64"></a-sphere>
+            <a-sphere position="0.18 0.14 0.08" radius="0.15" color="#37474f"></a-sphere>
+            <a-sphere position="0 0.16 -0.16" radius="0.17" color="#263238"></a-sphere>
+            <a-sphere position="-0.02 0.3 0.02" radius="0.13" color="#546e7a"></a-sphere>
+        </a-entity>
+
+        <!-- ==================== 4. STICKS BUNDLE ==================== -->
+        <a-entity id="stick-pile" position="-3.4 0 -7.2" class="clickable">
+            <a-text value="STICKS\n(Click to collect)" position="0 1.05 0" align="center" color="#4e342e" width="3"></a-text>
+            <a-cylinder position="-0.1 0.12 0" rotation="85 15 0" radius="0.045" height="1.1" color="#6d4c41"></a-cylinder>
+            <a-cylinder position="0.08 0.15 0.06" rotation="82 -20 0" radius="0.04" height="1.0" color="#5d4037"></a-cylinder>
+            <a-cylinder position="0 0.22 -0.04" rotation="78 5 0" radius="0.045" height="1.05" color="#795548"></a-cylinder>
+        </a-entity>
+
+        <!-- ==================== SNOWMAN BUILD SPOT ==================== -->
+        <a-entity id="build-spot" position="0 0 -6.5" class="clickable">
+            <a-ring position="0 0.03 0" rotation="-90 0 0" radius-inner="0.85" radius-outer="1.05" color="#42a5f5"></a-ring>
+            <a-cylinder position="0 0.015 0" radius="0.85" height="0.02" color="#dff0ff" opacity="0.65"></a-cylinder>
+
+            <!-- Snowballs added as you click with Snow -->
+            <a-sphere id="sm-base" position="0 0.68 0" radius="0.72" color="#ffffff" visible="false"></a-sphere>
+            <a-sphere id="sm-middle" position="0 1.56 0" radius="0.52" color="#ffffff" visible="false"></a-sphere>
+            <a-sphere id="sm-head" position="0 2.28 0" radius="0.36" color="#ffffff" visible="false"></a-sphere>
+
+            <!-- Carrot Nose -->
+            <a-cone id="sm-carrot" position="0 2.28 0.48" rotation="90 0 0" radius-bottom="0.05" height="0.32" color="#ff7043" visible="false"></a-cone>
+
+            <!-- Stones (Eyes, Smile, Buttons) -->
+            <a-entity id="sm-stones" visible="false">
+                <a-sphere position="-0.12 2.38 0.32" radius="0.04" color="#263238"></a-sphere>
+                <a-sphere position="0.12 2.38 0.32" radius="0.04" color="#263238"></a-sphere>
+                <a-sphere position="-0.1 2.16 0.33" radius="0.025" color="#263238"></a-sphere>
+                <a-sphere position="0 2.13 0.35" radius="0.025" color="#263238"></a-sphere>
+                <a-sphere position="0.1 2.16 0.33" radius="0.025" color="#263238"></a-sphere>
+                <a-sphere position="0 1.72 0.49" radius="0.05" color="#37474f"></a-sphere>
+                <a-sphere position="0 1.55 0.52" radius="0.05" color="#37474f"></a-sphere>
+                <a-sphere position="0 1.38 0.48" radius="0.05" color="#37474f"></a-sphere>
+            </a-entity>
+
+            <!-- Stick Arms -->
+            <a-entity id="sm-sticks" visible="false">
+                <a-cylinder position="-0.78 1.65 0" rotation="0 0 70" radius="0.035" height="0.95" color="#6d4c41"></a-cylinder>
+                <a-cylinder position="0.78 1.65 0" rotation="0 0 -70" radius="0.035" height="0.95" color="#6d4c41"></a-cylinder>
+            </a-entity>
+
+            <!-- Hat & Scarf (added automatically when all parts are placed!) -->
+            <a-entity id="sm-extras" visible="false">
+                <a-torus position="0 1.98 0" rotation="90 0 0" radius="0.34" radius-tubular="0.07" color="#e53935"></a-torus>
+                <a-box position="0.22 1.75 0.32" rotation="0 0 -10" width="0.14" height="0.48" depth="0.06" color="#e53935"></a-box>
+                <a-cylinder position="0 2.58 0" radius="0.42" height="0.06" color="#263238"></a-cylinder>
+                <a-cylinder position="0 2.82 0" radius="0.26" height="0.48" color="#263238"></a-cylinder>
+                <a-cylinder position="0 2.66 0" radius="0.27" height="0.08" color="#e53935"></a-cylinder>
+            </a-entity>
+        </a-entity>
+
+        <!-- Reset Button -->
+        <a-entity id="reset-btn" position="0 0.65 -4.2" visible="false" class="clickable">
+            <a-box width="1.2" height="0.42" depth="0.1" color="#1e88e5"></a-box>
+            <a-text value="Build Again" position="0 0 0.06" align="center" color="#ffffff" width="2.8"></a-text>
+        </a-entity>
+
+        <!-- ==================== MAGICAL PORTAL DOOR TO HORROR WORLD ==================== -->
+        <a-entity id="portal-to-horror" position="0 0 -12.5" class="clickable">
+            <a-text value="MAGICAL DOOR\nClick to enter Magic Horror World" position="0 3.2 0" align="center" color="#4a148c" width="4.5"></a-text>
+            <!-- Stone / Magic Frame -->
+            <a-box position="-1.1 1.4 0" width="0.28" height="2.8" depth="0.3" color="#311b92"></a-box>
+            <a-box position="1.1 1.4 0" width="0.28" height="2.8" depth="0.3" color="#311b92"></a-box>
+            <a-box position="0 2.8 0" width="2.5" height="0.28" depth="0.3" color="#311b92"></a-box>
+            <!-- Glowing Swirling Portal Plane -->
+            <a-plane position="0 1.4 0" width="1.95" height="2.55" color="#9c27b0" opacity="0.78"
+                     animation="property: opacity; dir: alternate; dur: 1200; loop: true; from: 0.55; to: 0.92"></a-plane>
+            <a-torus position="0 1.4 0.08" radius="0.75" radius-tubular="0.06" color="#e040fb"
+                     animation="property: rotation; to: 0 0 360; dur: 3500; loop: true; easing: linear"></a-torus>
+            <a-torus position="0 1.4 0.1" radius="0.45" radius-tubular="0.04" color="#00e5ff"
+                     animation="property: rotation; to: 0 0 -360; dur: 2500; loop: true; easing: linear"></a-torus>
+        </a-entity>
+
+        <!-- ==================== MAGIC HORROR WORLD (hidden until you enter!) ==================== -->
+        <a-entity id="horror-world" visible="false">
+            <!-- Dark Mystical Ground -->
+            <a-plane position="0 0 -10" rotation="-90 0 0" width="90" height="90" color="#1a1026"></a-plane>
+
+            <!-- Eerie Glowing Purple & Cyan Lighting -->
+            <a-light type="point" color="#b388ff" intensity="1.6" distance="20" position="0 4 -6"></a-light>
+            <a-light type="point" color="#00e5ff" intensity="1.2" distance="16" position="-6 2.5 -10"></a-light>
+            <a-light type="point" color="#ff4081" intensity="1.2" distance="16" position="6 2.5 -10"></a-light>
+
+            <!-- Glowing Blood-Purple Moon -->
+            <a-sphere position="-8 14 -28" radius="3.2" color="#ea80fc"></a-sphere>
+
+            <!-- Title Sign in the Horror World -->
+            <a-text value="WELCOME TO THE MAGIC HORROR WORLD"
+                    position="0 4.0 -9" align="center" color="#e040fb" width="8"></a-text>
+
+            <!-- Twisted Dark Haunted Trees with Glowing Orbs -->
+            <a-entity position="-6 0 -8">
+                <a-cylinder position="0 2.0 0" rotation="0 0 8" radius="0.32" height="4.2" color="#120b18"></a-cylinder>
+                <a-cylinder position="-0.7 3.2 0" rotation="0 0 42" radius="0.14" height="2.2" color="#120b18"></a-cylinder>
+                <a-cylinder position="0.7 3.0 0" rotation="0 0 -38" radius="0.14" height="2.0" color="#120b18"></a-cylinder>
+                <a-sphere position="-1.2 3.9 0" radius="0.18" color="#00e5ff"></a-sphere>
+                <a-sphere position="1.2 3.6 0" radius="0.16" color="#e040fb"></a-sphere>
+            </a-entity>
+            <a-entity position="6.2 0 -9">
+                <a-cylinder position="0 2.2 0" rotation="0 0 -6" radius="0.34" height="4.5" color="#120b18"></a-cylinder>
+                <a-cylinder position="-0.8 3.4 0" rotation="0 0 45" radius="0.14" height="2.2" color="#120b18"></a-cylinder>
+                <a-cylinder position="0.8 3.2 0" rotation="0 0 -40" radius="0.14" height="2.1" color="#120b18"></a-cylinder>
+                <a-sphere position="-1.3 4.1 0" radius="0.18" color="#76ff03"></a-sphere>
+                <a-sphere position="1.3 3.9 0" radius="0.17" color="#ff4081"></a-sphere>
+            </a-entity>
+
+            <!-- Floating Glowing Magic Crystals -->
+            <a-octahedron position="-3.5 2.0 -5.5" radius="0.55" color="#00e5ff"
+                          animation="property: position; dir: alternate; dur: 2000; loop: true; to: -3.5 2.6 -5.5"
+                          animation__rot="property: rotation; to: 0 360 0; dur: 4500; loop: true; easing: linear"></a-octahedron>
+            <a-octahedron position="3.8 2.2 -6.0" radius="0.6" color="#e040fb"
+                          animation="property: position; dir: alternate; dur: 2300; loop: true; to: 3.8 2.9 -6.0"
+                          animation__rot="property: rotation; to: 0 -360 0; dur: 5000; loop: true; easing: linear"></a-octahedron>
+            <a-octahedron position="0 3.2 -13" radius="0.8" color="#76ff03"
+                          animation="property: position; dir: alternate; dur: 2600; loop: true; to: 0 3.9 -13"
+                          animation__rot="property: rotation; to: 360 360 0; dur: 6000; loop: true; easing: linear"></a-octahedron>
+
+            <!-- Floating Magical Ghosts -->
+            <a-entity position="-2.2 1.8 -10.5"
+                      animation="property: position; dir: alternate; dur: 2400; loop: true; to: -2.2 2.5 -10.5">
+                <a-sphere radius="0.45" color="#e1bee7" opacity="0.8"></a-sphere>
+                <a-cone position="0 -0.45 0" radius-bottom="0.5" height="0.8" color="#ce93d8" opacity="0.7"></a-cone>
+                <a-sphere position="-0.14 0.08 0.39" radius="0.06" color="#00e5ff"></a-sphere>
+                <a-sphere position="0.14 0.08 0.39" radius="0.06" color="#00e5ff"></a-sphere>
+            </a-entity>
+            <a-entity position="2.6 2.0 -11.5"
+                      animation="property: position; dir: alternate; dur: 2100; loop: true; to: 2.6 2.7 -11.5">
+                <a-sphere radius="0.42" color="#b2ebf2" opacity="0.8"></a-sphere>
+                <a-cone position="0 -0.42 0" radius-bottom="0.48" height="0.75" color="#80deea" opacity="0.7"></a-cone>
+                <a-sphere position="-0.13 0.07 0.37" radius="0.06" color="#ff1744"></a-sphere>
+                <a-sphere position="0.13 0.07 0.37" radius="0.06" color="#ff1744"></a-sphere>
+            </a-entity>
+
+            <!-- Glowing Jack-o'-Lantern Pumpkins -->
+            <a-entity position="-1.8 0.32 -5.5">
+                <a-sphere radius="0.35" color="#ff6f00"></a-sphere>
+                <a-sphere position="-0.12 0.08 0.3" radius="0.05" color="#ffff00"></a-sphere>
+                <a-sphere position="0.12 0.08 0.3" radius="0.05" color="#ffff00"></a-sphere>
+            </a-entity>
+            <a-entity position="2.0 0.32 -5.8">
+                <a-sphere radius="0.35" color="#ff6f00"></a-sphere>
+                <a-sphere position="-0.12 0.08 0.3" radius="0.05" color="#ffff00"></a-sphere>
+                <a-sphere position="0.12 0.08 0.3" radius="0.05" color="#ffff00"></a-sphere>
+            </a-entity>
+
+            <!-- Thunderstorm Clouds, Lightning Bolt & Rain -->
+            <a-entity id="thunderstorm">
+                <!-- Dark Storm Clouds -->
+                <a-entity position="-6 11 -14">
+                    <a-sphere position="0 0 0" radius="2.4" color="#1e1b2e"></a-sphere>
+                    <a-sphere position="2.2 -0.3 0" radius="2.0" color="#161324"></a-sphere>
+                    <a-sphere position="-2.0 -0.2 0" radius="1.9" color="#161324"></a-sphere>
+                </a-entity>
+                <a-entity position="5 12 -16">
+                    <a-sphere position="0 0 0" radius="2.6" color="#1c182c"></a-sphere>
+                    <a-sphere position="2.4 -0.3 0" radius="2.1" color="#151222"></a-sphere>
+                    <a-sphere position="-2.1 -0.2 0" radius="2.0" color="#151222"></a-sphere>
+                </a-entity>
+                <!-- Lightning Bolt (flashes briefly via JS) -->
+                <a-entity id="lightning-bolt" position="2 6 -16" visible="false">
+                    <a-box position="0 3 0" rotation="0 0 18" width="0.22" height="4.2" depth="0.22" color="#e0f7fa"></a-box>
+                    <a-box position="-0.5 0 0" rotation="0 0 -22" width="0.18" height="3.8" depth="0.18" color="#ffffff"></a-box>
+                    <a-box position="0.1 -3 0" rotation="0 0 15" width="0.14" height="3.6" depth="0.14" color="#b3e5fc"></a-box>
+                </a-entity>
+                <!-- Lightning Flash Light -->
+                <a-light id="lightning-light" type="directional" color="#dceeff" intensity="0" position="0 12 -10"></a-light>
+                <!-- Rain Drops Container -->
+                <a-entity id="rainfall"></a-entity>
+            </a-entity>
+
+            <!-- Return Portal back to the Snowy Winter World -->
+            <a-entity id="portal-to-winter" position="0 0 -1.8" class="clickable">
+                <a-text value="BACK TO WINTER WORLD\n(Click to return)" position="0 3.0 0" align="center" color="#80d8ff" width="4"></a-text>
+                <a-box position="-1.0 1.3 0" width="0.25" height="2.6" depth="0.28" color="#0277bd"></a-box>
+                <a-box position="1.0 1.3 0" width="0.25" height="2.6" depth="0.28" color="#0277bd"></a-box>
+                <a-box position="0 2.6 0" width="2.25" height="0.25" depth="0.28" color="#0277bd"></a-box>
+                <a-plane position="0 1.3 0" width="1.75" height="2.35" color="#4fc3f7" opacity="0.75"></a-plane>
+            </a-entity>
+        </a-entity>
+
+        <!-- Animated Snowfall -->
+        <a-entity id="snowfall"></a-entity>
+
+        <!-- Camera Rig with VR Joystick Movement -->
+        <a-entity id="rig" position="0 0 -1.0" movement-controls="speed: 0.16; controls: gamepad, keyboard">
+            <a-camera position="0 1.6 0" look-controls>
+                <a-cursor color="#66b3ff" fuse="false" raycaster="objects: .clickable"></a-cursor>
+            </a-camera>
+            <a-entity oculus-touch-controls="hand: left"></a-entity>
+            <a-entity laser-controls="hand: right" raycaster="objects: .clickable"></a-entity>
+        </a-entity>
+    </a-scene>
+
+    <script>
+        const inv = { snow: 0, carrots: 0, stones: 0, sticks: 0 };
+        const built = { snowParts: 0, carrot: false, stones: false, sticks: false };
+
+        const invSnowEl = document.getElementById('inv-snow');
+        const invCarrotEl = document.getElementById('inv-carrot');
+        const invStonesEl = document.getElementById('inv-stones');
+        const invSticksEl = document.getElementById('inv-sticks');
+        const statusMsgEl = document.getElementById('status-msg');
+        const vrStatusEl = document.getElementById('vr-status');
+        const resetBtn = document.getElementById('reset-btn');
+
+        const snowParts = [
+            document.getElementById('sm-base'),
+            document.getElementById('sm-middle'),
+            document.getElementById('sm-head')
+        ];
+        const smCarrot = document.getElementById('sm-carrot');
+        const smStones = document.getElementById('sm-stones');
+        const smSticks = document.getElementById('sm-sticks');
+        const smExtras = document.getElementById('sm-extras');
+
+        function updateHUD(msg) {
+            invSnowEl.textContent = `Snow collected: ${inv.snow} (unlimited!)`;
+            invCarrotEl.textContent = `Carrots: ${inv.carrots}`;
+            invStonesEl.textContent = `Stones: ${inv.stones}`;
+            invSticksEl.textContent = `Sticks: ${inv.sticks}`;
+            if (msg) {
+                statusMsgEl.textContent = msg;
+                vrStatusEl.setAttribute('value', msg);
+            }
+        }
+
+        // Collect unlimited snow from the snow bundle
+        document.getElementById('snow-bundle').addEventListener('click', () => {
+            inv.snow++;
+            updateHUD(`Collected snow! You have ${inv.snow} snowballs.`);
+        });
+
+        // Collect carrots
+        document.getElementById('carrot-pile').addEventListener('click', () => {
+            inv.carrots++;
+            updateHUD(`Collected a carrot! (${inv.carrots} total)`);
+        });
+
+        // Collect stones
+        document.getElementById('stone-pile').addEventListener('click', () => {
+            inv.stones++;
+            updateHUD(`Collected stones! (${inv.stones} total)`);
+        });
+
+        // Collect sticks
+        document.getElementById('stick-pile').addEventListener('click', () => {
+            inv.sticks++;
+            updateHUD(`Collected sticks! (${inv.sticks} total)`);
+        });
+
+        // Click the build spot to add whichever item you have collected!
+        document.getElementById('build-spot').addEventListener('click', () => {
+            if (built.snowParts < 3 && inv.snow > 0) {
+                inv.snow--;
+                snowParts[built.snowParts].setAttribute('visible', 'true');
+                built.snowParts++;
+                updateHUD(`Stacked snow layer ${built.snowParts}/3!`);
+            } else if (built.snowParts === 3 && !built.carrot && inv.carrots > 0) {
+                inv.carrots--;
+                built.carrot = true;
+                smCarrot.setAttribute('visible', 'true');
+                updateHUD('Added the carrot nose!');
+            } else if (built.snowParts === 3 && !built.stones && inv.stones > 0) {
+                inv.stones--;
+                built.stones = true;
+                smStones.setAttribute('visible', 'true');
+                updateHUD('Added stone eyes, smile & buttons!');
+            } else if (built.snowParts === 3 && !built.sticks && inv.sticks > 0) {
+                inv.sticks--;
+                built.sticks = true;
+                smSticks.setAttribute('visible', 'true');
+                updateHUD('Added stick arms!');
+            } else if (built.snowParts < 3) {
+                updateHUD('Click the SNOW BUNDLE first to collect snow!');
+            } else {
+                updateHUD('Grab a carrot, stones, or sticks to finish your snowman!');
+            }
+
+            if (built.snowParts === 3 && built.carrot && built.stones && built.sticks) {
+                smExtras.setAttribute('visible', 'true');
+                resetBtn.setAttribute('visible', 'true');
+                updateHUD('Your Snowman is complete! Happy Winter!');
+            }
+        });
+
+        // Reset to build again
+        resetBtn.addEventListener('click', () => {
+            built.snowParts = 0;
+            built.carrot = false;
+            built.stones = false;
+            built.sticks = false;
+            snowParts.forEach((p) => p.setAttribute('visible', 'false'));
+            smCarrot.setAttribute('visible', 'false');
+            smStones.setAttribute('visible', 'false');
+            smSticks.setAttribute('visible', 'false');
+            smExtras.setAttribute('visible', 'false');
+            resetBtn.setAttribute('visible', 'false');
+            updateHUD('Fresh start! Click the piles to build another Snowman!');
+        });
+
+        // Teleport through the Magical Portal Door to the Magic Horror World
+        const sceneEl = document.querySelector('a-scene');
+        const skyEl = document.querySelector('a-sky');
+        const horrorWorld = document.getElementById('horror-world');
+        const rig = document.getElementById('rig');
+        const hudEl = document.getElementById('hud');
+
+        const lightningBolt = document.getElementById('lightning-bolt');
+        const lightningLight = document.getElementById('lightning-light');
+        const rainfall = document.getElementById('rainfall');
+        let inHorrorWorld = false;
+        let thunderTimer = null;
+
+        // Generate falling rain inside the horror world
+        for (let i = 0; i < 110; i++) {
+            const drop = document.createElement('a-cylinder');
+            const x = (Math.random() - 0.5) * 30;
+            const y = Math.random() * 14 + 2;
+            const z = (Math.random() - 0.5) * 28 - 8;
+            const dur = 600 + Math.random() * 500;
+            drop.setAttribute('radius', 0.015);
+            drop.setAttribute('height', 0.55);
+            drop.setAttribute('color', '#b3e5fc');
+            drop.setAttribute('opacity', '0.55');
+            drop.setAttribute('position', `${x} ${y} ${z}`);
+            drop.setAttribute('animation', {
+                property: 'position',
+                from: `${x} ${y} ${z}`,
+                to: `${x - 0.8} 0 ${z}`,
+                dur: dur,
+                loop: true,
+                easing: 'linear'
+            });
+            rainfall.appendChild(drop);
+        }
+
+        function triggerLightning() {
+            if (!inHorrorWorld) return;
+            const boltX = (Math.random() - 0.5) * 14;
+            lightningBolt.setAttribute('position', `${boltX} 6 -16`);
+            lightningBolt.setAttribute('visible', 'true');
+            lightningLight.setAttribute('intensity', '2.8');
+            skyEl.setAttribute('color', '#3a2b5c');
+
+            setTimeout(() => {
+                lightningBolt.setAttribute('visible', 'false');
+                lightningLight.setAttribute('intensity', '0');
+                if (inHorrorWorld) skyEl.setAttribute('color', '#0d0521');
+            }, 140);
+
+            thunderTimer = setTimeout(triggerLightning, 2200 + Math.random() * 3200);
+        }
+
+        let portalCooldown = false;
+
+        function enterHorrorWorld() {
+            if (portalCooldown || inHorrorWorld) return;
+            portalCooldown = true;
+            inHorrorWorld = true;
+            horrorWorld.setAttribute('visible', 'true');
+            skyEl.setAttribute('color', '#0d0521');
+            sceneEl.setAttribute('fog', 'type: exponential; color: #1b0a33; density: 0.045');
+            snowfall.setAttribute('visible', 'false');
+            hudEl.style.display = 'none';
+            rig.object3D.position.set(0, 0, -4.5);
+            clearTimeout(thunderTimer);
+            thunderTimer = setTimeout(triggerLightning, 900);
+            setTimeout(() => { portalCooldown = false; }, 1500);
+        }
+
+        function enterWinterWorld() {
+            if (portalCooldown || !inHorrorWorld) return;
+            portalCooldown = true;
+            inHorrorWorld = false;
+            clearTimeout(thunderTimer);
+            lightningBolt.setAttribute('visible', 'false');
+            lightningLight.setAttribute('intensity', '0');
+            horrorWorld.setAttribute('visible', 'false');
+            skyEl.setAttribute('color', '#9ec5e6');
+            sceneEl.setAttribute('fog', 'type: exponential; color: #c9e2f5; density: 0.025');
+            snowfall.setAttribute('visible', 'true');
+            hudEl.style.display = 'block';
+            rig.object3D.position.set(0, 0, -9.5);
+            setTimeout(() => { portalCooldown = false; }, 1500);
+        }
+
+        document.getElementById('portal-to-horror').addEventListener('click', enterHorrorWorld);
+        document.getElementById('portal-to-winter').addEventListener('click', enterWinterWorld);
+
+        // Automatically teleport when you WALK through either magical gate (reads live 3D position!)
+        setInterval(() => {
+            if (portalCooldown || !rig.object3D) return;
+            const pos = rig.object3D.position;
+            if (!inHorrorWorld && Math.abs(pos.x) < 1.6 && Math.abs(pos.z - (-12.5)) < 1.4) {
+                enterHorrorWorld();
+            } else if (inHorrorWorld && Math.abs(pos.x) < 1.6 && Math.abs(pos.z - (-1.8)) < 1.4) {
+                enterWinterWorld();
+            }
+        }, 100);
+
+        // Gentle falling snowfall
+        const snowfall = document.getElementById('snowfall');
+        for (let i = 0; i < 120; i++) {
+            const flake = document.createElement('a-sphere');
+            const x = (Math.random() - 0.5) * 32;
+            const y = Math.random() * 14 + 2;
+            const z = (Math.random() - 0.5) * 32 - 8;
+            const dur = 4000 + Math.random() * 5000;
+            const size = 0.03 + Math.random() * 0.05;
+
+            flake.setAttribute('radius', size);
+            flake.setAttribute('color', '#ffffff');
+            flake.setAttribute('opacity', '0.85');
+            flake.setAttribute('position', `${x} ${y} ${z}`);
+            flake.setAttribute('animation', {
+                property: 'position',
+                from: `${x} ${y} ${z}`,
+                to: `${x + (Math.random() - 0.5) * 2} 0 ${z}`,
+                dur: dur,
+                loop: true,
+                easing: 'linear'
+            });
+            snowfall.appendChild(flake);
+        }
+    </script>
+</body>
+
+</html>
